@@ -4,20 +4,21 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Sparkles, Menu, X } from 'lucide-react'; // Tambah Menu & X
+import { Sparkles, Menu, X } from 'lucide-react';
 import Button from './ui/Button';
 
 const links = [
   { href: '/', label: 'Home' },
   { href: '/materi', label: 'Materi' },
+  { href: '/simulasi-kerja', label: 'Simulasi Kerja' },
   { href: '/kamus', label: 'Kamus Rumus' },
   { href: '/tips', label: 'Tips Trik' },
-  { href: '/dukung', label: 'Dukung' }, // Pindahkan Dukung ke sini agar masuk ke menu mobile
+  { href: '/dukung', label: 'Dukung' },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false); // State untuk buka/tutup menu mobile
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <nav className="sticky top-0 z-40 bg-cream border-b-2 border-ink">
@@ -49,7 +50,7 @@ export default function Navbar() {
               <Link 
                 key={l.href} 
                 href={l.href} 
-                className={`relative py-2 transition-colors ${
+                className={`relative py-2 transition-colors whitespace-nowrap ${
                   isActive ? 'text-ink' : 'text-ink/70 hover:text-ink'
                 }`}
               >
@@ -93,7 +94,7 @@ export default function Navbar() {
               <Link 
                 key={l.href} 
                 href={l.href} 
-                onClick={() => setIsOpen(false)} // Tutup menu saat diklik
+                onClick={() => setIsOpen(false)}
                 className={`font-bold text-lg p-2 rounded-lg transition-colors ${
                   isActive 
                     ? 'bg-yellow border-2 border-ink shadow-neo-sm' 

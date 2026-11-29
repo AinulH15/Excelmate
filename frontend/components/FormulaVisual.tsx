@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Lightbulb, Calendar, AlertCircle, Filter, Palette, LayoutDashboard, BarChart3, Table } from 'lucide-react';
 import SpreadsheetVisual from './SpreadsheetVisual';
 import PivotChartVisual from './PivotChartVisual';
 
 interface Props {
   slug: string;
+  forceMode?: string; // Prop baru: Memaksa mode aktif tanpa tombol toggle
 }
 
 // ==========================================
@@ -36,7 +37,7 @@ const formulaData: Record<string, { formula: string, explanations: Record<string
   }
 };
 
-export default function FormulaVisual({ slug }: Props) {
+export default function FormulaVisual({ slug, forceMode }: Props) {
   const [activePart, setActivePart] = useState<string | null>(null);
   
   const [maxMinMode, setMaxMinMode] = useState<'MAX' | 'MIN'>('MAX');
@@ -49,12 +50,26 @@ export default function FormulaVisual({ slug }: Props) {
   const [averageIfMode, setAverageIfMode] = useState<'AVERAGEIF' | 'AVERAGEIFS'>('AVERAGEIF');
   const [lookupMode, setLookupMode] = useState<'VLOOKUP' | 'HLOOKUP' | 'XLOOKUP'>('VLOOKUP');
 
+  // Efek untuk menetapkan forceMode jika ada
+  useEffect(() => {
+    if (forceMode) {
+      if (slug === 'fungsi-max-min' && (forceMode === 'MAX' || forceMode === 'MIN')) setMaxMinMode(forceMode);
+      if (slug === 'fungsi-count' && (forceMode === 'COUNT' || forceMode === 'COUNTA' || forceMode === 'COUNTBLANK')) setCountMode(forceMode);
+      if (slug === 'fungsi-if' && (forceMode === 'SIMPLE' || forceMode === 'NESTED')) setIfMode(forceMode);
+      if (slug === 'fungsi-and-or' && (forceMode === 'AND' || forceMode === 'OR' || forceMode === 'NESTED')) setLogicMode(forceMode);
+      if (slug === 'fungsi-teks' && ['LEFT','RIGHT','MID','LEN','TRIM','CONCAT'].includes(forceMode)) setTextMode(forceMode as any);
+      if (slug === 'fungsi-sumif-sumifs' && (forceMode === 'SUMIF' || forceMode === 'SUMIFS')) setSumIfMode(forceMode as any);
+      if (slug === 'fungsi-countif' && (forceMode === 'COUNTIF' || forceMode === 'COUNTIFS')) setCountIfMode(forceMode as any);
+      if (slug === 'fungsi-averageif' && (forceMode === 'AVERAGEIF' || forceMode === 'AVERAGEIFS')) setAverageIfMode(forceMode as any);
+      if (slug === 'fungsi-lookup' && (forceMode === 'VLOOKUP' || forceMode === 'HLOOKUP' || forceMode === 'XLOOKUP')) setLookupMode(forceMode as any);
+    }
+  }, [forceMode, slug]);
+
   // ==========================================
-  // FUNGSI SUM & AVERAGE (BARU DITAMBAHKAN)
+  // FUNGSI SUM & AVERAGE
   // ==========================================
   if (slug === 'fungsi-sum' || slug === 'fungsi-average') {
     const data = formulaData[slug];
-    // Memecah string rumus menjadi potongan-potongan kecil agar bisa diklik
     const parts = data.formula.match(/(".*?"|[A-Z0-9]+:[A-Z0-9]+|[A-Z]+[0-9]*|[0-9]+|[=(),;:><+\-*/])/g) || [data.formula];
 
     return (
@@ -101,7 +116,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // CELL REFERENCE (Relative, Absolute, Mixed)
+  // CELL REFERENCE
   // ==========================================
   if (slug === 'cell-reference') {
     return (
@@ -401,7 +416,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI MAX / MIN (DENGAN TOGGLE)
+  // FUNGSI MAX / MIN
   // ==========================================
   if (slug === 'fungsi-max-min') {
     const isMax = maxMinMode === 'MAX';
@@ -429,22 +444,24 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm">
-              <button 
-                onClick={() => { setMaxMinMode('MAX'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${isMax ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                MAX (Tertinggi)
-              </button>
-              <button 
-                onClick={() => { setMaxMinMode('MIN'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${!isMax ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                MIN (Terendah)
-              </button>
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm">
+                <button 
+                  onClick={() => { setMaxMinMode('MAX'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${isMax ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  MAX (Tertinggi)
+                </button>
+                <button 
+                  onClick={() => { setMaxMinMode('MIN'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${!isMax ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  MIN (Terendah)
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -485,7 +502,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI COUNT / COUNTA / COUNTBLANK (DENGAN TOGGLE)
+  // FUNGSI COUNT / COUNTA / COUNTBLANK
   // ==========================================
   if (slug === 'fungsi-count') {
     const isCount = countMode === 'COUNT';
@@ -531,28 +548,30 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
-              <button 
-                onClick={() => { setCountMode('COUNT'); setActivePart(null); }}
-                className={`px-4 py-2 rounded-lg font-bold transition-all ${isCount ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                COUNT
-              </button>
-              <button 
-                onClick={() => { setCountMode('COUNTA'); setActivePart(null); }}
-                className={`px-4 py-2 rounded-lg font-bold transition-all ${isCountA ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                COUNTA
-              </button>
-              <button 
-                onClick={() => { setCountMode('COUNTBLANK'); setActivePart(null); }}
-                className={`px-4 py-2 rounded-lg font-bold transition-all ${isCountBlank ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                COUNTBLANK
-              </button>
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
+                <button 
+                  onClick={() => { setCountMode('COUNT'); setActivePart(null); }}
+                  className={`px-4 py-2 rounded-lg font-bold transition-all ${isCount ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  COUNT
+                </button>
+                <button 
+                  onClick={() => { setCountMode('COUNTA'); setActivePart(null); }}
+                  className={`px-4 py-2 rounded-lg font-bold transition-all ${isCountA ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  COUNTA
+                </button>
+                <button 
+                  onClick={() => { setCountMode('COUNTBLANK'); setActivePart(null); }}
+                  className={`px-4 py-2 rounded-lg font-bold transition-all ${isCountBlank ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  COUNTBLANK
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -593,7 +612,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI IF (DENGAN TOGGLE SEDERHANA / BERTINGKAT)
+  // FUNGSI IF
   // ==========================================
   if (slug === 'fungsi-if') {
     const isSimple = ifMode === 'SIMPLE';
@@ -632,10 +651,8 @@ export default function FormulaVisual({ slug }: Props) {
       };
     }
 
-    // REGEX UNTUK MEMISAHKAN TEKS
     const parts = currentFormula.match(/(".*?"|[A-Z0-9]+:[A-Z0-9]+|[A-Z]+[0-9]*|[0-9]+|[=(),;:><+\-*/])/g) || [currentFormula];
 
-    // LOGIKA ALIAS UNTUK IF BERTINGKAT
     let formattedParts = parts.map(p => ({ text: p, key: p }));
 
     if (!isSimple) {
@@ -659,22 +676,24 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
-              <button 
-                onClick={() => { setIfMode('SIMPLE'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${isSimple ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                IF Sederhana
-              </button>
-              <button 
-                onClick={() => { setIfMode('NESTED'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${!isSimple ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                IF Bertingkat
-              </button>
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
+                <button 
+                  onClick={() => { setIfMode('SIMPLE'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${isSimple ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  IF Sederhana
+                </button>
+                <button 
+                  onClick={() => { setIfMode('NESTED'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${!isSimple ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  IF Bertingkat
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -715,7 +734,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI AND / OR / NESTED IF (DENGAN TOGGLE)
+  // FUNGSI AND / OR / NESTED IF
   // ==========================================
   if (slug === 'fungsi-and-or') {
     const isAnd = logicMode === 'AND';
@@ -777,10 +796,8 @@ export default function FormulaVisual({ slug }: Props) {
       };
     }
 
-    // REGEX UNTUK MEMISAHKAN TEKS
     const parts = currentFormula.match(/(".*?"|[A-Z0-9]+:[A-Z0-9]+|[A-Z]+[0-9]*|[0-9]+|[=(),;:><+\-*/])/g) || [currentFormula];
 
-    // LOGIKA ALIAS KHUSUS UNTUK AND/OR DAN NESTED
     let formattedParts = parts.map(p => ({ text: p, key: p }));
 
     if (isAnd || isOr) {
@@ -810,28 +827,30 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
-              <button 
-                onClick={() => { setLogicMode('AND'); setActivePart(null); }}
-                className={`px-4 py-2 rounded-lg font-bold transition-all ${isAnd ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                Logika AND
-              </button>
-              <button 
-                onClick={() => { setLogicMode('OR'); setActivePart(null); }}
-                className={`px-4 py-2 rounded-lg font-bold transition-all ${isOr ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                Logika OR
-              </button>
-              <button 
-                onClick={() => { setLogicMode('NESTED'); setActivePart(null); }}
-                className={`px-4 py-2 rounded-lg font-bold transition-all ${isNested ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                IF Bertingkat
-              </button>
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
+                <button 
+                  onClick={() => { setLogicMode('AND'); setActivePart(null); }}
+                  className={`px-4 py-2 rounded-lg font-bold transition-all ${isAnd ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  Logika AND
+                </button>
+                <button 
+                  onClick={() => { setLogicMode('OR'); setActivePart(null); }}
+                  className={`px-4 py-2 rounded-lg font-bold transition-all ${isOr ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  Logika OR
+                </button>
+                <button 
+                  onClick={() => { setLogicMode('NESTED'); setActivePart(null); }}
+                  className={`px-4 py-2 rounded-lg font-bold transition-all ${isNested ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  IF Bertingkat
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -872,7 +891,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI TEKS (LEFT, RIGHT, MID, LEN, TRIM, CONCAT)
+  // FUNGSI TEKS
   // ==========================================
   if (slug === 'fungsi-teks') {
     let currentFormula = '';
@@ -951,19 +970,21 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center gap-1">
-              {['LEFT', 'RIGHT', 'MID', 'LEN', 'TRIM', 'CONCAT'].map((mode) => (
-                <button 
-                  key={mode}
-                  onClick={() => { setTextMode(mode as any); setActivePart(null); }}
-                  className={`px-3 py-2 rounded-lg font-bold text-sm transition-all ${textMode === mode ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-                >
-                  {mode}
-                </button>
-              ))}
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center gap-1">
+                {['LEFT', 'RIGHT', 'MID', 'LEN', 'TRIM', 'CONCAT'].map((mode) => (
+                  <button 
+                    key={mode}
+                    onClick={() => { setTextMode(mode as any); setActivePart(null); }}
+                    className={`px-3 py-2 rounded-lg font-bold text-sm transition-all ${textMode === mode ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -1004,7 +1025,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI SUMIF / SUMIFS (DENGAN TOGGLE)
+  // FUNGSI SUMIF / SUMIFS
   // ==========================================
   if (slug === 'fungsi-sumif-sumifs') {
     const isSumIf = sumIfMode === 'SUMIF';
@@ -1047,22 +1068,24 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
-              <button 
-                onClick={() => { setSumIfMode('SUMIF'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${isSumIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                SUMIF (1 Kriteria)
-              </button>
-              <button 
-                onClick={() => { setSumIfMode('SUMIFS'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${!isSumIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                SUMIFS (Banyak Kriteria)
-              </button>
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
+                <button 
+                  onClick={() => { setSumIfMode('SUMIF'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${isSumIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  SUMIF (1 Kriteria)
+                </button>
+                <button 
+                  onClick={() => { setSumIfMode('SUMIFS'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${!isSumIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  SUMIFS (Banyak Kriteria)
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -1103,7 +1126,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI COUNTIF / COUNTIFS (DENGAN TOGGLE)
+  // FUNGSI COUNTIF / COUNTIFS
   // ==========================================
   if (slug === 'fungsi-countif') {
     const isCountIf = countIfMode === 'COUNTIF';
@@ -1144,22 +1167,24 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
-              <button 
-                onClick={() => { setCountIfMode('COUNTIF'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${isCountIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                COUNTIF (1 Kriteria)
-              </button>
-              <button 
-                onClick={() => { setCountIfMode('COUNTIFS'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${!isCountIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                COUNTIFS (Banyak Kriteria)
-              </button>
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
+                <button 
+                  onClick={() => { setCountIfMode('COUNTIF'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${isCountIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  COUNTIF (1 Kriteria)
+                </button>
+                <button 
+                  onClick={() => { setCountIfMode('COUNTIFS'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${!isCountIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  COUNTIFS (Banyak Kriteria)
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -1200,7 +1225,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI AVERAGEIF / AVERAGEIFS (DENGAN TOGGLE)
+  // FUNGSI AVERAGEIF / AVERAGEIFS
   // ==========================================
   if (slug === 'fungsi-averageif') {
     const isAverageIf = averageIfMode === 'AVERAGEIF';
@@ -1243,22 +1268,24 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
-              <button 
-                onClick={() => { setAverageIfMode('AVERAGEIF'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${isAverageIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                AVERAGEIF (1 Kriteria)
-              </button>
-              <button 
-                onClick={() => { setAverageIfMode('AVERAGEIFS'); setActivePart(null); }}
-                className={`px-6 py-2 rounded-lg font-bold transition-all ${!isAverageIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-              >
-                AVERAGEIFS (Banyak Kriteria)
-              </button>
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center">
+                <button 
+                  onClick={() => { setAverageIfMode('AVERAGEIF'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${isAverageIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  AVERAGEIF (1 Kriteria)
+                </button>
+                <button 
+                  onClick={() => { setAverageIfMode('AVERAGEIFS'); setActivePart(null); }}
+                  className={`px-6 py-2 rounded-lg font-bold transition-all ${!isAverageIf ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                >
+                  AVERAGEIFS (Banyak Kriteria)
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -1299,7 +1326,7 @@ export default function FormulaVisual({ slug }: Props) {
   }
 
   // ==========================================
-  // FUNGSI LOOKUP (VLOOKUP, HLOOKUP, XLOOKUP)
+  // FUNGSI LOOKUP
   // ==========================================
   if (slug === 'fungsi-lookup') {
     let currentFormula = '';
@@ -1352,19 +1379,21 @@ export default function FormulaVisual({ slug }: Props) {
         <div className="bg-white border-2 border-ink rounded-2xl shadow-neo p-6 md:p-8">
           <h3 className="text-xl font-bold mb-6 text-center">Klik Bagian Rumusnya</h3>
           
-          <div className="flex justify-center mb-6">
-            <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center gap-1">
-              {['VLOOKUP', 'HLOOKUP', 'XLOOKUP'].map((mode) => (
-                <button 
-                  key={mode}
-                  onClick={() => { setLookupMode(mode as any); setActivePart(null); }}
-                  className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${lookupMode === mode ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
-                >
-                  {mode}
-                </button>
-              ))}
+          {!forceMode && (
+            <div className="flex justify-center mb-6">
+              <div className="inline-flex bg-gray-200 border-2 border-ink rounded-xl p-1 shadow-neo-sm flex-wrap justify-center gap-1">
+                {['VLOOKUP', 'HLOOKUP', 'XLOOKUP'].map((mode) => (
+                  <button 
+                    key={mode}
+                    onClick={() => { setLookupMode(mode as any); setActivePart(null); }}
+                    className={`px-4 py-2 rounded-lg font-bold text-sm transition-all ${lookupMode === mode ? 'bg-white shadow-sm text-ink' : 'text-gray-500 hover:text-ink'}`}
+                  >
+                    {mode}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex flex-col items-center w-full max-w-2xl mx-auto">
             <div className="flex flex-wrap items-center justify-center gap-1 md:gap-2 text-2xl md:text-3xl font-mono bg-white p-6 rounded-xl border-2 border-ink shadow-neo w-full">
@@ -1403,13 +1432,14 @@ export default function FormulaVisual({ slug }: Props) {
       </div>
     );
   }
+
 // ==========================================
 // MATERI PIVOT TABLE & PIVOT CHART
 // ==========================================
-if (slug === 'membuat-pivottable-pivotchart' || slug === 'pivottable-dashboard') { // Sesuaikan slug-nya
+if (slug === 'membuat-pivottable-pivotchart' || slug === 'pivottable-dashboard') {
   return <PivotChartVisual />;
 }
 
-  // Fallback: Jika tidak ada visual khusus, tampilkan default
+  // Fallback
   return null;
 }

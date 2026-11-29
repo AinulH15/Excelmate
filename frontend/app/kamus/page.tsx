@@ -1,15 +1,49 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { useEffect, useState, Component } from 'react';
 import Link from 'next/link';
-import { Search, BookA, ChevronRight, X, BookOpen } from 'lucide-react';
+import { Search, BookA, ChevronRight, X, BookOpen, AlertTriangle } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import SpreadsheetVisual from '@/components/SpreadsheetVisual';
+import FormulaVisual from '@/components/FormulaVisual';
 import { formulaToLessonSlug } from '@/lib/formulaMapping';
 
 import api from "@/lib/api";
+
+// Mapping nama rumus di DB ke Mode di FormulaVisual
+const formulaNameToMode: Record<string, string> = {
+  'MAX': 'MAX', 'MIN': 'MIN',
+  'COUNT': 'COUNT', 'COUNTA': 'COUNTA', 'COUNTBLANK': 'COUNTBLANK',
+  'IF': 'SIMPLE', 'AND': 'AND', 'OR': 'OR',
+  'LEFT': 'LEFT', 'RIGHT': 'RIGHT', 'MID': 'MID', 'LEN': 'LEN', 'TRIM': 'TRIM', 'CONCAT': 'CONCAT',
+  'SUMIF': 'SUMIF', 'SUMIFS': 'SUMIFS',
+  'COUNTIF': 'COUNTIF', 'COUNTIFS': 'COUNTIFS',
+  'AVERAGEIF': 'AVERAGEIF', 'AVERAGEIFS': 'AVERAGEIFS',
+  'VLOOKUP': 'VLOOKUP', 'HLOOKUP': 'HLOOKUP', 'XLOOKUP': 'XLOOKUP'
+};
+
+// Error Boundary untuk mencegah satu error menghancurkan seluruh halaman
+class ErrorBoundary extends Component<{ children: React.ReactNode }, { hasError: boolean }> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="p-4 bg-red-50 border-2 border-red-300 rounded-xl flex items-center gap-3 text-red-700 text-sm">
+          <AlertTriangle size={20} />
+          <p className="font-bold">Visualisasi untuk rumus ini belum tersedia.</p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export default function KamusPage() {
   const [formulas, setFormulas] = useState<any[]>([]);
@@ -20,18 +54,18 @@ export default function KamusPage() {
   useEffect(() => {
     api.get('/formulas')
       .then(res => {
-        setFormulas(res.data.data);
+        setFormulas(res.data.data || []);
         setLoading(false);
       })
       .catch(err => {
-        console.error("Gagal mengambil data kamus:", err);
+        console.error("Gagal:", err);
         setLoading(false);
       });
   }, []);
 
   const filteredFormulas = formulas.filter(f => 
-    f.name.toLowerCase().includes(search.toLowerCase()) || 
-    f.description.toLowerCase().includes(search.toLowerCase())
+    (f.name || '').toLowerCase().includes(search.toLowerCase()) || 
+    (f.description || '').toLowerCase().includes(search.toLowerCase())
   );
 
   useEffect(() => {
@@ -68,7 +102,7 @@ export default function KamusPage() {
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredFormulas.map((formula) => (
-            <div key={formula.id} onClick={() => setSelectedFormula(formula)} className="cursor-pointer">
+            <div key={formula.id || formula.name} onClick={() => setSelectedFormula(formula)} className="cursor-pointer">
               <Card className="flex flex-col justify-between hover:-translate-y-1 transition-all h-full border-b-4 border-r-4 border-b-ink border-r-ink active:border-b-0 active:border-r-0 active:translate-y-1 active:translate-x-1">
                 <div>
                   <div className="flex justify-between items-start mb-2">
@@ -126,13 +160,29 @@ export default function KamusPage() {
                 </div>
               </div>
 
+              {/* VISUALISASI RUMUS */}
+              {formulaToLessonSlug[selectedFormula.name] && (
+                <div className="mt-6 border-t-2 border-dashed border-gray-200 pt-6">
+                  <h3 className="font-bold text-gray-500 text-sm mb-4 uppercase tracking-wide flex items-center gap-2">
+                    <BookOpen size={16} /> Visualisasi Interaktif
+                  </h3>
+                  <div className="bg-gray-50 border-2 border-ink rounded-xl p-4 overflow-hidden">
+                    <ErrorBoundary>
+                      <FormulaVisual 
+                        slug={formulaToLessonSlug[selectedFormula.name]} 
+                        forceMode={formulaNameToMode[selectedFormula.name]}
+                      />
+                    </ErrorBoundary>
+                  </div>
+                </div>
+              )}
+
               {selectedFormula.study_case && (
-                <div>
+                <div className="mt-6 border-t-2 border-dashed border-gray-200 pt-6">
                   <h3 className="font-bold text-gray-500 text-sm mb-2 uppercase tracking-wide">Studi Kasus</h3>
                   <p className="whitespace-pre-line text-sm mb-4">{selectedFormula.study_case}</p>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Tabel Sebelum */}
                     {selectedFormula.case_table_before && (
                       <div>
                         <p className="text-xs font-bold text-gray-500 mb-1 flex items-center gap-1">
@@ -145,7 +195,6 @@ export default function KamusPage() {
                       </div>
                     )}
 
-                    {/* Tabel Sesudah */}
                     {selectedFormula.case_table_after && (
                       <div>
                         <p className="text-xs font-bold text-gray-500 mb-1 flex items-center gap-1">

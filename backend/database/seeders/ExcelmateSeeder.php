@@ -317,21 +317,402 @@ class ExcelmateSeeder extends Seeder
             }
         }
 
-        // 5. KAMUS RUMUS
-        $formulas = [
-            ['name' => 'SUM', 'slug' => 'sum', 'cat' => 'Matematika', 'desc' => 'Menjumlahkan angka.', 'syntax' => '=SUM(number1, ...)', 'ex' => '=SUM(B1:B3)', 'case' => 'Menjumlahkan total belanja.', 'res' => 'Total belanja Rp45.000.', 'before' => [['Beras', '15000'], ['Minyak', '20000'], ['Gula', '10000'], ['Total', '=SUM(B1:B3)']], 'after' => [['Beras', '15000'], ['Minyak', '20000'], ['Gula', '10000'], ['Total', '45000']], 'hl_before' => ['B4'], 'hl_after' => ['B4']],
-            ['name' => 'AVERAGE', 'slug' => 'average', 'cat' => 'Statistik', 'desc' => 'Rata-rata.', 'syntax' => '=AVERAGE(number1, ...)', 'ex' => '=AVERAGE(B1:B3)', 'case' => 'Rata-rata nilai ujian.', 'res' => 'Rata-rata 80.', 'before' => [['Siswa A', '80'], ['Siswa B', '90'], ['Siswa C', '70'], ['Rata-rata', '=AVERAGE(B1:B3)']], 'after' => [['Siswa A', '80'], ['Siswa B', '90'], ['Siswa C', '70'], ['Rata-rata', '80']], 'hl_before' => ['B4'], 'hl_after' => ['B4']],
-            ['name' => 'VLOOKUP', 'slug' => 'vlookup', 'cat' => 'Lookup', 'desc' => 'Mencari data.', 'syntax' => '=VLOOKUP(...)', 'ex' => '=VLOOKUP(D1, A1:B3, 2, FALSE)', 'case' => 'Mencari harga Jeruk.', 'res' => 'Harga 7000.', 'before' => [['Apel', '5000', '', 'Jeruk', '=VLOOKUP(D1, A1:B3, 2, FALSE)'], ['Jeruk', '7000', '', '', ''], ['Mangga', '8000', '', '', '']], 'after' => [['Apel', '5000', '', 'Jeruk', '7000'], ['Jeruk', '7000', '', '', ''], ['Mangga', '8000', '', '', '']], 'hl_before' => ['E1'], 'hl_after' => ['E1']],
-        ];
+                // 5. KAMUS RUMUS
+                $formulas = [
 
-        foreach ($formulas as $f) {
-            Formula::create([
-                'name' => $f['name'], 'slug' => $f['slug'], 'category' => $f['cat'],
-                'description' => $f['desc'], 'syntax' => $f['syntax'], 'example' => $f['ex'],
-                'study_case' => $f['case'] ?? null, 'study_result' => $f['res'] ?? null,
-                'case_table_before' => $f['before'] ?? null, 'case_table_after' => $f['after'] ?? null,
-                'result' => 'Hasil perhitungan', 'excel_versions' => 'Semua versi',
-            ]);
+                    // MATEMATIKA & STATISTIK DASAR
+                    [
+                        'name' => 'SUM',
+                        'slug' => 'sum',
+                        'cat' => 'Matematika',
+                        'desc' => 'Menjumlahkan angka.',
+                        'syntax' => '=SUM(number1, ...)',
+                        'ex' => '=SUM(B1:B3)',
+                        'case' => 'Menjumlahkan total belanja.',
+                        'res' => 'Total belanja Rp45.000.',
+                        'before' => [['Beras', '15000'], ['Minyak', '20000'], ['Gula', '10000'], ['Total', '=SUM(B1:B3)']],
+                        'after' => [['Beras', '15000'], ['Minyak', '20000'], ['Gula', '10000'], ['Total', '45000']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'AVERAGE',
+                        'slug' => 'average',
+                        'cat' => 'Statistik',
+                        'desc' => 'Rata-rata.',
+                        'syntax' => '=AVERAGE(number1, ...)',
+                        'ex' => '=AVERAGE(B1:B3)',
+                        'case' => 'Rata-rata nilai ujian.',
+                        'res' => 'Rata-rata 80.',
+                        'before' => [['Siswa A', '80'], ['Siswa B', '90'], ['Siswa C', '70'], ['Rata-rata', '=AVERAGE(B1:B3)']],
+                        'after' => [['Siswa A', '80'], ['Siswa B', '90'], ['Siswa C', '70'], ['Rata-rata', '80']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+        
+                    // STATISTIK
+                    [
+                        'name' => 'MAX',
+                        'slug' => 'max',
+                        'cat' => 'Statistik',
+                        'desc' => 'Mencari nilai tertinggi.',
+                        'syntax' => '=MAX(range)',
+                        'ex' => '=MAX(C1:C10)',
+                        'case' => 'Nilai tertinggi siswa.',
+                        'res' => 'Nilai tertinggi 95.',
+                        'before' => [['Siswa A', '70'], ['Siswa B', '95'], ['Siswa C', '80'], ['MAX', '=MAX(B1:B3)']],
+                        'after' => [['Siswa A', '70'], ['Siswa B', '95'], ['Siswa C', '80'], ['MAX', '95']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'MIN',
+                        'slug' => 'min',
+                        'cat' => 'Statistik',
+                        'desc' => 'Mencari nilai terendah.',
+                        'syntax' => '=MIN(range)',
+                        'ex' => '=MIN(C1:C10)',
+                        'case' => 'Nilai terendah siswa.',
+                        'res' => 'Nilai terendah 70.',
+                        'before' => [['Siswa A', '70'], ['Siswa B', '95'], ['Siswa C', '80'], ['MIN', '=MIN(B1:B3)']],
+                        'after' => [['Siswa A', '70'], ['Siswa B', '95'], ['Siswa C', '80'], ['MIN', '70']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'COUNT',
+                        'slug' => 'count',
+                        'cat' => 'Statistik',
+                        'desc' => 'Menghitung jumlah data angka.',
+                        'syntax' => '=COUNT(range)',
+                        'ex' => '=COUNT(A1:A10)',
+                        'case' => 'Menghitung jumlah siswa.',
+                        'res' => 'Ada 3 siswa.',
+                        'before' => [['Siswa A', '70'], ['Siswa B', '95'], ['Siswa C', '80'], ['Jumlah', '=COUNT(B1:B3)']],
+                        'after' => [['Siswa A', '70'], ['Siswa B', '95'], ['Siswa C', '80'], ['Jumlah', '3']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'COUNTA',
+                        'slug' => 'counta',
+                        'cat' => 'Statistik',
+                        'desc' => 'Menghitung data tidak kosong.',
+                        'syntax' => '=COUNTA(range)',
+                        'ex' => '=COUNTA(A1:A10)',
+                        'case' => 'Menghitung semua baris terisi.',
+                        'res' => 'Ada 3 data.',
+                        'before' => [['Siswa A', '70'], ['Siswa B', '95'], ['Siswa C', 'Teks'], ['Jumlah', '=COUNTA(B1:B3)']],
+                        'after' => [['Siswa A', '70'], ['Siswa B', '95'], ['Siswa C', 'Teks'], ['Jumlah', '3']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'COUNTBLANK',
+                        'slug' => 'countblank',
+                        'cat' => 'Statistik',
+                        'desc' => 'Menghitung sel kosong.',
+                        'syntax' => '=COUNTBLANK(range)',
+                        'ex' => '=COUNTBLANK(A1:A10)',
+                        'case' => 'Menghitung sel yang kosong.',
+                        'res' => 'Ada 1 sel kosong.',
+                        'before' => [['Siswa A', '70'], ['Siswa B', ''], ['Siswa C', '80'], ['Kosong', '=COUNTBLANK(B1:B3)']],
+                        'after' => [['Siswa A', '70'], ['Siswa B', ''], ['Siswa C', '80'], ['Kosong', '1']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+        
+                    // LOGIKA
+                    [
+                        'name' => 'IF',
+                        'slug' => 'if',
+                        'cat' => 'Logika',
+                        'desc' => 'Membuat kondisi logika.',
+                        'syntax' => '=IF(test, true, false)',
+                        'ex' => '=IF(A1>=75, "Lulus", "Gagal")',
+                        'case' => 'Mengecek kelulusan siswa.',
+                        'res' => 'Andi Lulus.',
+                        'before' => [['Andi', '80', '=IF(B1>=75, "Lulus", "Gagal")']],
+                        'after' => [['Andi', '80', 'Lulus']],
+                        'hl_before' => ['C1'],
+                        'hl_after' => ['C1']
+                    ],
+                    [
+                        'name' => 'AND',
+                        'slug' => 'and',
+                        'cat' => 'Logika',
+                        'desc' => 'Mengecek semua kondisi benar.',
+                        'syntax' => '=AND(cond1, cond2)',
+                        'ex' => '=IF(AND(A1>50, B1="Lulus"), "Ya", "Tidak")',
+                        'case' => 'Siswa lulus jika nilai > 50 DAN status Lulus.',
+                        'res' => 'Ya.',
+                        'before' => [['Andi', '80', 'Lulus', '=IF(AND(B1>50, C1="Lulus"), "Ya", "Tidak")']],
+                        'after' => [['Andi', '80', 'Lulus', 'Ya']],
+                        'hl_before' => ['D1'],
+                        'hl_after' => ['D1']
+                    ],
+                    [
+                        'name' => 'OR',
+                        'slug' => 'or',
+                        'cat' => 'Logika',
+                        'desc' => 'Mengecek salah satu kondisi benar.',
+                        'syntax' => '=OR(cond1, cond2)',
+                        'ex' => '=IF(OR(A1>50, B1="Lulus"), "Ya", "Tidak")',
+                        'case' => 'Siswa lulus jika nilai > 50 ATAU status Lulus.',
+                        'res' => 'Ya.',
+                        'before' => [['Andi', '30', 'Lulus', '=IF(OR(B1>50, C1="Lulus"), "Ya", "Tidak")']],
+                        'after' => [['Andi', '30', 'Lulus', 'Ya']],
+                        'hl_before' => ['D1'],
+                        'hl_after' => ['D1']
+                    ],
+        
+                    // TEKS
+                    [
+                        'name' => 'LEFT',
+                        'slug' => 'left',
+                        'cat' => 'Teks',
+                        'desc' => 'Mengambil karakter dari kiri.',
+                        'syntax' => '=LEFT(text, num)',
+                        'ex' => '=LEFT("ExcelMate", 5)',
+                        'case' => 'Mengambil 5 huruf pertama.',
+                        'res' => 'Excel.',
+                        'before' => [['Teks', 'ExcelMate'], ['Hasil', '=LEFT(A1, 5)']],
+                        'after' => [['Teks', 'ExcelMate'], ['Hasil', 'Excel']],
+                        'hl_before' => ['B2'],
+                        'hl_after' => ['B2']
+                    ],
+                    [
+                        'name' => 'RIGHT',
+                        'slug' => 'right',
+                        'cat' => 'Teks',
+                        'desc' => 'Mengambil karakter dari kanan.',
+                        'syntax' => '=RIGHT(text, num)',
+                        'ex' => '=RIGHT("ExcelMate", 4)',
+                        'case' => 'Mengambil 4 huruf terakhir.',
+                        'res' => 'Mate.',
+                        'before' => [['Teks', 'ExcelMate'], ['Hasil', '=RIGHT(A1, 4)']],
+                        'after' => [['Teks', 'ExcelMate'], ['Hasil', 'Mate']],
+                        'hl_before' => ['B2'],
+                        'hl_after' => ['B2']
+                    ],
+                    [
+                        'name' => 'MID',
+                        'slug' => 'mid',
+                        'cat' => 'Teks',
+                        'desc' => 'Mengambil karakter dari tengah.',
+                        'syntax' => '=MID(text, start, num)',
+                        'ex' => '=MID("ExcelMate", 3, 2)',
+                        'case' => 'Mengambil 2 huruf dari posisi ke-3.',
+                        'res' => 'ce.',
+                        'before' => [['Teks', 'ExcelMate'], ['Hasil', '=MID(A1, 3, 2)']],
+                        'after' => [['Teks', 'ExcelMate'], ['Hasil', 'ce']],
+                        'hl_before' => ['B2'],
+                        'hl_after' => ['B2']
+                    ],
+                    [
+                        'name' => 'LEN',
+                        'slug' => 'len',
+                        'cat' => 'Teks',
+                        'desc' => 'Menghitung panjang teks.',
+                        'syntax' => '=LEN(text)',
+                        'ex' => '=LEN("ExcelMate")',
+                        'case' => 'Menghitung jumlah karakter.',
+                        'res' => '9 karakter.',
+                        'before' => [['Teks', 'ExcelMate'], ['Panjang', '=LEN(A1)']],
+                        'after' => [['Teks', 'ExcelMate'], ['Panjang', '9']],
+                        'hl_before' => ['B2'],
+                        'hl_after' => ['B2']
+                    ],
+                    [
+                        'name' => 'TRIM',
+                        'slug' => 'trim',
+                        'cat' => 'Teks',
+                        'desc' => 'Menghapus spasi berlebih.',
+                        'syntax' => '=TRIM(text)',
+                        'ex' => '=TRIM("  Excel  ")',
+                        'case' => 'Membersihkan spasi berlebih.',
+                        'res' => 'Excel.',
+                        'before' => [['Teks', '  Excel  '], ['Bersih', '=TRIM(A1)']],
+                        'after' => [['Teks', '  Excel  '], ['Bersih', 'Excel']],
+                        'hl_before' => ['B2'],
+                        'hl_after' => ['B2']
+                    ],
+                    [
+                        'name' => 'CONCAT',
+                        'slug' => 'concat',
+                        'cat' => 'Teks',
+                        'desc' => 'Menggabungkan teks.',
+                        'syntax' => '=CONCAT(text1, text2)',
+                        'ex' => '=CONCAT("Excel", "Mate")',
+                        'case' => 'Menggabungkan dua teks.',
+                        'res' => 'ExcelMate.',
+                        'before' => [['Kata 1', 'Excel'], ['Kata 2', 'Mate'], ['Gabung', '=CONCAT(A1, B1)']],
+                        'after' => [['Kata 1', 'Excel'], ['Kata 2', 'Mate'], ['Gabung', 'ExcelMate']],
+                        'hl_before' => ['A3'],
+                        'hl_after' => ['A3']
+                    ],
+        
+                    // MATEMATIKA DENGAN KRITERIA
+                    [
+                        'name' => 'SUMIF',
+                        'slug' => 'sumif',
+                        'cat' => 'Matematika',
+                        'desc' => 'Menjumlahkan dengan kriteria.',
+                        'syntax' => '=SUMIF(range, criteria, sum_range)',
+                        'ex' => '=SUMIF(A1:A3, "Apel", B1:B3)',
+                        'case' => 'Menjumlahkan penjualan Apel saja.',
+                        'res' => 'Total Apel 150.',
+                        'before' => [['Apel', '100'], ['Jeruk', '200'], ['Apel', '50'], ['Total Apel', '=SUMIF(A1:A3, "Apel", B1:B3)']],
+                        'after' => [['Apel', '100'], ['Jeruk', '200'], ['Apel', '50'], ['Total Apel', '150']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'SUMIFS',
+                        'slug' => 'sumifs',
+                        'cat' => 'Matematika',
+                        'desc' => 'Menjumlahkan dengan banyak kriteria.',
+                        'syntax' => '=SUMIFS(sum_range, crit_range1, crit1, ...)',
+                        'ex' => '=SUMIFS(C1:C3, A1:A3, "Apel", B1:B3, "Lunas")',
+                        'case' => 'Menjumlahkan Apel yang Lunas.',
+                        'res' => 'Total 100.',
+                        'before' => [['Apel', 'Lunas', '100'], ['Jeruk', 'Lunas', '200'], ['Apel', 'Belum', '50'], ['Total', '=SUMIFS(C1:C3, A1:A3, "Apel", B1:B3, "Lunas")']],
+                        'after' => [['Apel', 'Lunas', '100'], ['Jeruk', 'Lunas', '200'], ['Apel', 'Belum', '50'], ['Total', '100']],
+                        'hl_before' => ['C4'],
+                        'hl_after' => ['C4']
+                    ],
+                    [
+                        'name' => 'COUNTIF',
+                        'slug' => 'countif',
+                        'cat' => 'Statistik',
+                        'desc' => 'Menghitung dengan kriteria.',
+                        'syntax' => '=COUNTIF(range, criteria)',
+                        'ex' => '=COUNTIF(A1:A3, "Apel")',
+                        'case' => 'Menghitung ada berapa Apel.',
+                        'res' => 'Ada 2 Apel.',
+                        'before' => [['Apel', '100'], ['Jeruk', '200'], ['Apel', '50'], ['Jumlah Apel', '=COUNTIF(A1:A3, "Apel")']],
+                        'after' => [['Apel', '100'], ['Jeruk', '200'], ['Apel', '50'], ['Jumlah Apel', '2']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'COUNTIFS',
+                        'slug' => 'countifs',
+                        'cat' => 'Statistik',
+                        'desc' => 'Menghitung dengan banyak kriteria.',
+                        'syntax' => '=COUNTIFS(range1, crit1, range2, crit2)',
+                        'ex' => '=COUNTIFS(A1:A3, "Apel", B1:B3, "Lunas")',
+                        'case' => 'Menghitung Apel yang Lunas.',
+                        'res' => 'Ada 1.',
+                        'before' => [['Apel', 'Lunas'], ['Jeruk', 'Lunas'], ['Apel', 'Belum'], ['Jumlah', '=COUNTIFS(A1:A3, "Apel", B1:B3, "Lunas")']],
+                        'after' => [['Apel', 'Lunas'], ['Jeruk', 'Lunas'], ['Apel', 'Belum'], ['Jumlah', '1']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'AVERAGEIF',
+                        'slug' => 'averageif',
+                        'cat' => 'Statistik',
+                        'desc' => 'Rata-rata dengan kriteria.',
+                        'syntax' => '=AVERAGEIF(range, criteria, avg_range)',
+                        'ex' => '=AVERAGEIF(A1:A3, "Apel", B1:B3)',
+                        'case' => 'Rata-rata nilai Apel saja.',
+                        'res' => 'Rata-rata Apel 75.',
+                        'before' => [['Apel', '100'], ['Jeruk', '200'], ['Apel', '50'], ['Rata-rata Apel', '=AVERAGEIF(A1:A3, "Apel", B1:B3)']],
+                        'after' => [['Apel', '100'], ['Jeruk', '200'], ['Apel', '50'], ['Rata-rata Apel', '75']],
+                        'hl_before' => ['B4'],
+                        'hl_after' => ['B4']
+                    ],
+                    [
+                        'name' => 'AVERAGEIFS',
+                        'slug' => 'averageifs',
+                        'cat' => 'Statistik',
+                        'desc' => 'Rata-rata dengan banyak kriteria.',
+                        'syntax' => '=AVERAGEIFS(avg_range, crit_range1, crit1, ...)',
+                        'ex' => '=AVERAGEIFS(C1:C3, A1:A3, "Apel", B1:B3, "Lunas")',
+                        'case' => 'Rata-rata Apel yang Lunas.',
+                        'res' => 'Rata-rata 100.',
+                        'before' => [['Apel', 'Lunas', '100'], ['Jeruk', 'Lunas', '200'], ['Apel', 'Belum', '50'], ['Rata-rata', '=AVERAGEIFS(C1:C3, A1:A3, "Apel", B1:B3, "Lunas")']],
+                        'after' => [['Apel', 'Lunas', '100'], ['Jeruk', 'Lunas', '200'], ['Apel', 'Belum', '50'], ['Rata-rata', '100']],
+                        'hl_before' => ['C4'],
+                        'hl_after' => ['C4']
+                    ],
+        
+                    // PENCARIAN (LOOKUP)
+                    [
+                        'name' => 'VLOOKUP',
+                        'slug' => 'vlookup',
+                        'cat' => 'Lookup',
+                        'desc' => 'Mencari data vertikal.',
+                        'syntax' => '=VLOOKUP(...)',
+                        'ex' => '=VLOOKUP(D1, A1:B3, 2, FALSE)',
+                        'case' => 'Mencari harga Jeruk.',
+                        'res' => 'Harga 7000.',
+                        'before' => [['Apel', '5000', '', 'Jeruk', '=VLOOKUP(D1, A1:B3, 2, FALSE)'], ['Jeruk', '7000', '', '', ''], ['Mangga', '8000', '', '', '']],
+                        'after' => [['Apel', '5000', '', 'Jeruk', '7000'], ['Jeruk', '7000', '', '', ''], ['Mangga', '8000', '', '', '']],
+                        'hl_before' => ['E1'],
+                        'hl_after' => ['E1']
+                    ],
+                    [
+                        'name' => 'HLOOKUP',
+                        'slug' => 'hlookup',
+                        'cat' => 'Lookup',
+                        'desc' => 'Mencari data horizontal.',
+                        'syntax' => '=HLOOKUP(...)',
+                        'ex' => '=HLOOKUP(B1, A1:B3, 2, FALSE)',
+                        'case' => 'Mencari data horizontal.',
+                        'res' => 'Hasil ditemukan.',
+                        'before' => [['Header1', 'Header2', 'Header3'], ['Data1', 'Data2', 'Data3'], ['=HLOOKUP("Header2", A1:C2, 2, FALSE)', '', '']],
+                        'after' => [['Header1', 'Header2', 'Header3'], ['Data1', 'Data2', 'Data3'], ['Data2', '', '']],
+                        'hl_before' => ['A3'],
+                        'hl_after' => ['A3']
+                    ],
+                    [
+                        'name' => 'XLOOKUP',
+                        'slug' => 'xlookup',
+                        'cat' => 'Lookup',
+                        'desc' => 'Pencarian modern.',
+                        'syntax' => '=XLOOKUP(lookup, array, return)',
+                        'ex' => '=XLOOKUP(D1, A1:A3, B1:B3)',
+                        'case' => 'Mencari harga Jeruk dengan XLOOKUP.',
+                        'res' => 'Harga 7000.',
+                        'before' => [['Apel', '5000', '', 'Jeruk', '=XLOOKUP(D1, A1:A3, B1:B3)'], ['Jeruk', '7000', '', '', ''], ['Mangga', '8000', '', '', '']],
+                        'after' => [['Apel', '5000', '', 'Jeruk', '7000'], ['Jeruk', '7000', '', '', ''], ['Mangga', '8000', '', '', '']],
+                        'hl_before' => ['E1'],
+                        'hl_after' => ['E1']
+                    ],
+        
+                    // IFERROR
+                    [
+                        'name' => 'IFERROR',
+                        'slug' => 'iferror',
+                        'cat' => 'Logika',
+                        'desc' => 'Menangani error.',
+                        'syntax' => '=IFERROR(value, value_if_error)',
+                        'ex' => '=IFERROR(10/0, "Error")',
+                        'case' => 'Mengubah #DIV/0! menjadi teks.',
+                        'res' => 'Error.',
+                        'before' => [['Pembagian', '=10/0']],
+                        'after' => [['Pembagian', '#DIV/0!']],
+                        'hl_before' => ['B1'],
+                        'hl_after' => ['B1']
+                    ],
+                ];
+        
+                // SIMPAN DATA FORMULA KE DATABASE
+                foreach ($formulas as $formula) {
+                    Formula::create([
+                        'name' => $formula['name'],
+                        'slug' => $formula['slug'],
+                        'category' => $formula['cat'],
+                        'description' => $formula['desc'],
+                        'syntax' => $formula['syntax'],
+                        'example' => $formula['ex'],
+                        'study_case' => $formula['case'],
+                        'study_result' => $formula['res'],
+                        'case_table_before' => $formula['before'],
+                        'case_table_after' => $formula['after'],
+                    ]);
+                }
+            }
         }
-    }
-}
