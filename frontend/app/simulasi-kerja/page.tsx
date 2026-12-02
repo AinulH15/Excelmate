@@ -1,310 +1,197 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
+import { Search, BookOpen, ChevronRight, RotateCcw } from "lucide-react";
 import { ALL_CASE_STUDIES } from "@/lib/simulasi";
-import { StageMode } from "@/lib/simulasi/types";
-import { CaseStudyCard } from "@/components/simulasi/CaseStudyCard";
-import { SimulasiSpreadsheet } from "@/components/simulasi/SimulasiSpreadsheet";
+import { CaseStudy, DifficultyLevel } from "@/lib/simulasi/types";
 
-export default function SimulasiKerjaPage() {
-  const [selectedId, setSelectedId] = useState<string>(
-    ALL_CASE_STUDIES[0]?.id ?? "SC-21"
-  );
-  const [stageMode, setStageMode] = useState<StageMode>("guided");
-  const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [showAnswerKey, setShowAnswerKey] = useState<boolean>(false);
+const difficultyBadge: Record<DifficultyLevel, string> = {
+  Pemula: "bg-[#A8D5BA] text-[#171717]",
+  Menengah: "bg-pink text-[#171717]",
+  Lanjutan: "bg-[#251B37] text-[#FFF9F0]",
+};
 
-  const activeCase = useMemo(() => {
-    return (
-      ALL_CASE_STUDIES.find((item) => item.id === selectedId) ??
-      ALL_CASE_STUDIES[0]
-    );
-  }, [selectedId]);
+export default function SimulasiKerjaCatalogPage() {
+  const [query, setQuery] = useState("");
+  const [selectedDifficulty, setSelectedDifficulty] = useState<
+    "Semua" | DifficultyLevel
+  >("Semua");
 
-  const activeStage =
-    stageMode === "guided"
-      ? activeCase?.guidedPractice
-      : activeCase?.independentChallenge;
+  const filteredCases = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ALL_CASE_STUDIES.filter((item) => {
+      const matchesLevel =
+        selectedDifficulty === "Semua" || item.difficulty === selectedDifficulty;
 
-  const handleCellChange = (cellKey: string, value: string) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [cellKey]: value,
-    }));
-  };
+      if (!matchesLevel) return false;
+      if (!q) return true;
 
-  const handleSelectCase = (id: string) => {
-    setSelectedId(id);
-    setStageMode("guided");
-    setShowAnswerKey(false);
-  };
+      const haystack = [
+        item.id,
+        item.title,
+        item.category,
+        item.batch,
+        item.difficulty,
+        item.jobDescription,
+        ...item.allowedFormulas,
+      ]
+        .join(" ")
+        .toLowerCase();
 
-  const handleResetAnswers = () => {
-    setAnswers({});
-    setShowAnswerKey(false);
-  };
+      return haystack.includes(q);
+    });
+  }, [query, selectedDifficulty]);
 
-  if (!activeCase || !activeStage) {
-    return (
-      <main className="min-h-screen bg-[#FFF9F0] p-6 text-[#171717]">
-        <div className="mx-auto max-w-4xl rounded-2xl border-2 border-[#171717] bg-pink p-6 shadow-[5px_5px_0px_#171717]">
-          <h1 className="text-xl font-black">Data Studi Kasus Belum Tersedia</h1>
-          <p className="mt-2 text-sm">
-            Pastikan file batch di <code>lib/simulasi/</code> sudah terisi.
-          </p>
-        </div>
-      </main>
-    );
-  }
+  const groupedByCategory = useMemo(() => {
+    const map = new Map<string, CaseStudy[]>();
+    for (const item of filteredCases) {
+      const existing = map.get(item.category) ?? [];
+      existing.push(item);
+      map.set(item.category, existing);
+    }
+    return Array.from(map.entries());
+  }, [filteredCases]);
 
   return (
-    <main className="min-h-screen bg-[#FFF9F0] px-4 py-6 sm:px-6 lg:px-8 text-[#171717]">
-      <div className="mx-auto max-w-7xl space-y-6">
-        {/* Header Utama */}
-        <section className="rounded-2xl border-2 border-[#171717] bg-[#A8D5BA] p-5 sm:p-6 shadow-[6px_6px_0px_#171717]">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className="inline-block rounded-lg border-2 border-[#171717] bg-[#FFF9F0] px-3 py-0.5 text-xs font-black uppercase">
-                ExcelMate • Simulasi Kerja Excel
-              </span>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-[#171717]">
-                {activeCase.id}: {activeCase.title}
-              </h1>
-              <p className="mt-1 text-xs sm:text-sm font-bold text-[#251B37]">
-                {activeCase.category} • {activeCase.batch} • {ALL_CASE_STUDIES.length} Studi Kasus Dimuat
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setStageMode("guided")}
-                className={`rounded-xl border-2 border-[#171717] px-4 py-2 text-xs sm:text-sm font-black transition-all ${
-                  stageMode === "guided"
-                    ? "bg-[#217346] text-[#FFF9F0] shadow-[3px_3px_0px_#171717]"
-                    : "bg-[#FFF9F0] text-[#171717] hover:bg-pink"
-                }`}
-              >
-                Guided Practice
-              </button>
-              <button
-                type="button"
-                onClick={() => setStageMode("challenge")}
-                className={`rounded-xl border-2 border-[#171717] px-4 py-2 text-xs sm:text-sm font-black transition-all ${
-                  stageMode === "challenge"
-                    ? "bg-[#251B37] text-[#FFF9F0] shadow-[3px_3px_0px_#171717]"
-                    : "bg-[#FFF9F0] text-[#171717] hover:bg-pink"
-                }`}
-              >
-                Independent Challenge
-              </button>
-              <button
-                type="button"
-                onClick={handleResetAnswers}
-                className="rounded-xl border-2 border-[#171717] bg-white px-3.5 py-2 text-xs sm:text-sm font-black text-[#171717] shadow-[3px_3px_0px_#171717] hover:bg-pink/50"
-              >
-                Reset Isian
-              </button>
-            </div>
-          </div>
+    <main className="min-h-screen bg-[#FFF9F0] px-4 py-8 sm:px-6 lg:px-8 text-[#171717]">
+      <div className="mx-auto max-w-5xl space-y-8">
+        {/* Banner Judul ala Kurikulum Materi */}
+        <section className="rounded-2xl border-2 border-[#171717] bg-[#DDD6FE] px-6 py-8 sm:px-10 sm:py-10 text-center shadow-[6px_6px_0px_#171717]">
+          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-[#171717]">
+            Simulasi Kerja ExcelMate
+          </h1>
+          <p className="mt-2.5 text-sm sm:text-base font-medium text-[#171717]/85">
+            {ALL_CASE_STUDIES.length} Studi kasus berbasis kondisi kerja nyata — pilih dan mulai dari mana saja.
+          </p>
         </section>
 
-        {/* Pemilih Studi Kasus Ringkas */}
-        <section className="rounded-2xl border-2 border-[#171717] bg-white p-4 shadow-[4px_4px_0px_#171717]">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h2 className="text-xs font-black uppercase tracking-wider text-[#251B37]">
-              Pilih Studi Kasus
-            </h2>
-            <div className="flex flex-wrap gap-1.5">
-              {activeCase.allowedFormulas.map((fn) => (
-                <span
-                  key={fn}
-                  className="rounded-md border border-[#171717] bg-[#FFF9F0] px-2 py-0.5 font-mono text-xs font-bold"
-                >
-                  {fn}
-                </span>
-              ))}
-            </div>
+        {/* Kotak Pencarian di Tengah */}
+        <section className="mx-auto max-w-xl space-y-3">
+          <div className="relative">
+            <Search
+              size={18}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#171717]/60"
+            />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari studi kasus (misal: SUM, IF, penjualan, KPI)..."
+              className="w-full rounded-xl border-2 border-[#171717] bg-white py-3 pl-11 pr-4 text-sm font-medium text-[#171717] shadow-[4px_4px_0px_#171717] placeholder:text-[#171717]/45 focus:outline-none focus:bg-[#A8D5BA]/20"
+            />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {ALL_CASE_STUDIES.map((item) => (
-              <CaseStudyCard
-                key={item.id}
-                caseStudy={item}
-                isSelected={item.id === activeCase.id}
-                onSelect={handleSelectCase}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Layout Utama: Cerita & Soal di Samping + Grid Excel di Kanan */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Kolom Samping: Cerita / Kondisi & Daftar Soal */}
-          <aside className="lg:col-span-5 space-y-4">
-            {/* Kartu Cerita / Kondisi */}
-            <div className="rounded-2xl border-2 border-[#171717] bg-white p-5 shadow-[5px_5px_0px_#171717] space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded-lg border-2 border-[#171717] bg-[#A8D5BA] px-2.5 py-0.5 text-xs font-black">
-                  {stageMode === "guided"
-                    ? "Cerita & Panduan"
-                    : "Cerita Tantangan"}
-                </span>
-                <span className="rounded-lg border-2 border-[#171717] bg-pink px-2.5 py-0.5 text-xs font-black">
-                  {activeCase.difficulty}
-                </span>
-              </div>
-
-              <h2 className="text-lg font-black text-[#171717] leading-snug">
-                {activeStage.jobTitle}
-              </h2>
-
-              <div className="rounded-xl border-2 border-[#171717] bg-[#FFF9F0] p-3.5 space-y-1.5">
-                <p className="text-xs font-black uppercase tracking-wide text-[#217346]">
-                  Kondisi di Lapangan
-                </p>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#171717]">
-                  {activeStage.situation}
-                </p>
-              </div>
-
-              <div className="rounded-xl border-2 border-[#171717] bg-[#A8D5BA]/30 p-3 text-xs sm:text-sm">
-                <span className="font-black">Target Akhir: </span>
-                <span>{activeStage.goal}</span>
-              </div>
-            </div>
-
-            {/* Daftar Soal (Guided Practice) */}
-            {stageMode === "guided" && activeStage.tasks && (
-              <div className="space-y-3">
-                <h3 className="text-sm font-black uppercase tracking-wide px-1">
-                  Soal Latihan ({activeStage.tasks.length} Langkah)
-                </h3>
-
-                {activeStage.tasks.map((task) => (
-                  <div
-                    key={task.taskNumber}
-                    className="rounded-2xl border-2 border-[#171717] bg-[#FFF9F0] p-4 shadow-[4px_4px_0px_#171717] space-y-2.5"
+          {/* Filter Level Ringkas */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {(["Semua", "Pemula", "Menengah", "Lanjutan"] as const).map(
+              (level) => {
+                const active = selectedDifficulty === level;
+                return (
+                  <button
+                    key={level}
+                    type="button"
+                    onClick={() => setSelectedDifficulty(level)}
+                    className={`rounded-lg border-2 border-[#171717] px-3 py-1 text-xs font-black transition-all ${
+                      active
+                        ? "bg-[#217346] text-[#FFF9F0] shadow-[2px_2px_0px_#171717]"
+                        : "bg-white text-[#171717] hover:bg-pink/40"
+                    }`}
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-black text-[#171717]">
-                        Soal {task.taskNumber}: {task.title}
-                      </span>
-                      <span className="shrink-0 rounded-md border border-[#171717] bg-[#A8D5BA] px-2 py-0.5 font-mono text-xs font-extrabold">
-                        {task.targetRange}
-                      </span>
-                    </div>
-
-                    <div className="space-y-1.5 text-xs sm:text-sm text-[#171717]">
-                      <p>
-                        <span className="font-black text-[#217346]">
-                          Maunya apa &amp; yang dibuat:{" "}
-                        </span>
-                        {task.instruction}
-                      </p>
-                      <p className="text-xs text-[#171717]/85">
-                        <span className="font-bold">Data tersedia: </span>
-                        {task.availableData}
-                      </p>
-                      <p className="text-xs text-[#171717]/85">
-                        <span className="font-bold">Alasan: </span>
-                        {task.rationale}
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg border border-[#171717] bg-white px-3 py-2 text-xs space-y-1">
-                      <div>
-                        <span className="font-bold text-[#251B37]">
-                          Contoh rumus:{" "}
-                        </span>
-                        <code className="rounded bg-[#A8D5BA]/45 px-1.5 py-0.5 font-mono font-bold text-[#171717]">
-                          {task.exampleFormula}
-                        </code>
-                      </div>
-                      <p className="font-semibold text-[#217346]">
-                        Tips: {task.tip}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    {level}
+                  </button>
+                );
+              }
             )}
+          </div>
+        </section>
 
-            {/* Soal Utama (Independent Challenge) */}
-            {stageMode === "challenge" && activeStage.finalInstruction && (
-              <div className="rounded-2xl border-2 border-[#171717] bg-pink/45 p-4 shadow-[4px_4px_0px_#171717] space-y-2">
-                <h3 className="text-sm font-black uppercase text-[#171717]">
-                  Soal Tantangan Mandiri
-                </h3>
-                <p className="text-xs sm:text-sm leading-relaxed text-[#171717]">
-                  {activeStage.finalInstruction}
-                </p>
-              </div>
-            )}
-
-            {/* Tombol & Panel Kunci Jawaban */}
-            <div className="space-y-3">
-              <button
-                type="button"
-                onClick={() => setShowAnswerKey((prev) => !prev)}
-                className="w-full rounded-xl border-2 border-[#171717] bg-[#251B37] px-4 py-2.5 text-xs sm:text-sm font-black text-[#FFF9F0] shadow-[4px_4px_0px_#171717] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-transform"
-              >
-                {showAnswerKey
-                  ? "Sembunyikan Kunci Jawaban"
-                  : "Cek / Lihat Kunci Jawaban"}
-              </button>
-
-              {showAnswerKey && (
-                <div className="rounded-2xl border-2 border-[#171717] bg-white p-4 shadow-[5px_5px_0px_#171717] space-y-2">
-                  <h3 className="text-xs font-black uppercase text-[#217346]">
-                    Kunci Jawaban (
-                    {stageMode === "guided"
-                      ? "Guided Practice"
-                      : "Independent Challenge"}
-                    )
-                  </h3>
-                  <div className="space-y-1.5 text-xs">
-                    {activeStage.answerKey.map((entry, i) => (
-                      <div
-                        key={i}
-                        className="rounded-lg border border-[#171717] bg-[#FFF9F0] p-2.5 space-y-1"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-black text-[#171717]">
-                            {entry.target}
-                          </span>
-                          <code className="rounded bg-[#A8D5BA]/50 px-2 py-0.5 font-mono font-bold text-[#171717]">
-                            {entry.formula}
-                          </code>
-                        </div>
-                        <p className="font-semibold text-[#251B37]">
-                          Hasil:{" "}
-                          {Array.isArray(entry.expectedValue)
-                            ? entry.expectedValue.join(", ")
-                            : String(entry.expectedValue)}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+        {/* Daftar Kelompok Studi Kasus */}
+        {groupedByCategory.length === 0 ? (
+          <div className="rounded-2xl border-2 border-[#171717] bg-white p-8 text-center shadow-[5px_5px_0px_#171717] space-y-3">
+            <p className="text-base font-black">
+              Studi kasus tidak ditemukan
+            </p>
+            <p className="text-sm text-[#171717]/75">
+              Coba kata kunci lain atau reset filter pencarian.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setQuery("");
+                setSelectedDifficulty("Semua");
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#171717] bg-[#A8D5BA] px-4 py-2 text-xs font-black shadow-[3px_3px_0px_#171717]"
+            >
+              <RotateCcw size={14} />
+              Tampilkan Semua
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-9">
+            {groupedByCategory.map(([categoryName, items]) => (
+              <section key={categoryName} className="space-y-4">
+                <div className="flex items-center gap-2.5 border-b-2 border-[#171717]/20 pb-2.5">
+                  <BookOpen size={20} className="text-[#171717]" />
+                  <h2 className="text-xl font-black text-[#171717]">
+                    {categoryName}
+                  </h2>
                 </div>
-              )}
-            </div>
-          </aside>
 
-          {/* Kolom Kanan: Grid Spreadsheet Bergaya Excel */}
-          <section className="lg:col-span-7 space-y-4">
-            {activeStage.tables.map((table, idx) => (
-              <SimulasiSpreadsheet
-                key={`${activeCase.id}-${stageMode}-${idx}`}
-                table={table}
-                tableIndex={idx}
-                answers={answers}
-                onCellChange={handleCellChange}
-              />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {items.map((item) => (
+                    <article
+                      key={item.id}
+                      className="flex flex-col justify-between rounded-2xl border-2 border-[#171717] bg-white p-5 shadow-[5px_5px_0px_#171717]"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <span className="rounded-lg border-2 border-[#171717] bg-[#FEF08A] px-2.5 py-0.5 text-xs font-black text-[#171717]">
+                            {item.id}
+                          </span>
+                          <span
+                            className={`rounded-lg border-2 border-[#171717] px-2.5 py-0.5 text-xs font-extrabold ${
+                              difficultyBadge[item.difficulty]
+                            }`}
+                          >
+                            {item.difficulty}
+                          </span>
+                        </div>
+
+                        <h3 className="text-lg font-black text-[#171717] leading-snug">
+                          {item.title}
+                        </h3>
+
+                        <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#171717]/80 line-clamp-2">
+                          {item.jobDescription}
+                        </p>
+
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {item.allowedFormulas.map((fn) => (
+                            <span
+                              key={fn}
+                              className="rounded border border-[#171717] bg-[#FFF9F0] px-2 py-0.5 font-mono text-[11px] font-bold text-[#251B37]"
+                            >
+                              {fn}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+
+                      <Link
+                        href={`/simulasi-kerja/${item.id}`}
+                        className="mt-5 flex w-full items-center justify-center gap-1 rounded-xl border-2 border-[#171717] bg-[#BAE6FD] py-2.5 text-sm font-black text-[#171717] shadow-[3px_3px_0px_#171717] transition-all hover:bg-[#A8D5BA] hover:-translate-x-0.5 hover:-translate-y-0.5"
+                      >
+                        <span>Mulai Simulasi</span>
+                        <ChevronRight size={16} />
+                      </Link>
+                    </article>
+                  ))}
+                </div>
+              </section>
             ))}
-          </section>
-        </div>
+          </div>
+        )}
       </div>
     </main>
   );

@@ -1,4 +1,5 @@
 import { Nunito } from 'next/font/google';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="max-w-6xl mx-auto px-4 py-8">
           {children}
         </main>
+        <Analytics />
       </body>
     </html>
   );
